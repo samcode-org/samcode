@@ -19,7 +19,9 @@ const checks: { name: string; run: () => boolean }[] = [
         [
           'run',
           'test',
-          'packages/core/test/permission/hard-deny.test.ts',
+          'packages/core/test/permission/engine.test.ts',
+          'packages/core/test/permission/decisions.test.ts',
+          'packages/core/test/permission/trust.test.ts',
           'packages/core/test/agent/permission-gate.test.ts',
         ],
         { cwd: ROOT, stdio: 'inherit' },
