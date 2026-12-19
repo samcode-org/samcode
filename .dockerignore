@@ -1,0 +1,16 @@
+.git
+.github
+node_modules
+dist
+.samcode-dev
+.env
+.env.*
+.DS_Store
+*.log
+coverage
+specs
+BUILD-PLAN.md
+docs/dev/prototype-behaviour.md
+evals
+apps
+integrations
