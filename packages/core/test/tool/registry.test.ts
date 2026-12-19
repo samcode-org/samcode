@@ -70,6 +70,7 @@ describe('ToolRegistry ([S08] §1)', () => {
             id: 'bash_1',
             todos: [],
             question: 'q?',
+            patch: '*** Begin Patch\n*** End Patch',
           };
       const key = t.permissionKey(
         t.input.parse(
