@@ -22,12 +22,39 @@ export interface McpCallResult {
   isError?: boolean;
 }
 
+export interface McpResourceSpec {
+  uri: string;
+  name: string;
+  description?: string;
+  mimeType?: string;
+}
+
+export interface McpResourceReadResult {
+  contents: { uri: string; mimeType?: string; text?: string; blob?: string }[];
+}
+
+export interface McpPromptSpec {
+  name: string;
+  description?: string;
+  arguments?: { name: string; description?: string; required?: boolean }[];
+}
+
+export interface McpPromptResult {
+  description?: string;
+  messages: { role: string; content: { type: string; text?: string } }[];
+}
+
 export interface McpTransport {
   readonly protocolVersion: string;
   readonly warnings: readonly string[];
+  readonly capabilities?: Readonly<Record<string, unknown>>;
   connect(signal?: AbortSignal): Promise<void>;
   listTools(signal?: AbortSignal): Promise<McpToolSpec[]>;
   callTool(name: string, args: Record<string, unknown>, signal?: AbortSignal): Promise<McpCallResult>;
+  listResources?(signal?: AbortSignal): Promise<McpResourceSpec[]>;
+  readResource?(uri: string, signal?: AbortSignal): Promise<McpResourceReadResult>;
+  listPrompts?(signal?: AbortSignal): Promise<McpPromptSpec[]>;
+  getPrompt?(name: string, args?: Record<string, string>, signal?: AbortSignal): Promise<McpPromptResult>;
   close(): Promise<void>;
 }
 
@@ -49,6 +76,7 @@ function clientMeta(version: string) {
 export class StdioMcpTransport implements McpTransport {
   protocolVersion: string = MCP_PROTOCOL_LATEST;
   readonly warnings: string[] = [];
+  capabilities: Record<string, unknown> | undefined;
   readonly #command: readonly string[];
   readonly #env: Readonly<Record<string, string>>;
   readonly #timeoutMs: number;
@@ -105,7 +133,7 @@ export class StdioMcpTransport implements McpTransport {
 
     // Try 2026-07-28 first; fall back to 2025-11-25 initialize handshake if rejected.
     try {
-      await this.#request(
+      const init = (await this.#request(
         'initialize',
         {
           protocolVersion: MCP_PROTOCOL_LATEST,
@@ -114,10 +142,11 @@ export class StdioMcpTransport implements McpTransport {
           _meta: clientMeta(MCP_PROTOCOL_LATEST),
         },
         signal,
-      );
+      )) as { capabilities?: Record<string, unknown> } | undefined;
+      this.capabilities = init?.capabilities;
       this.protocolVersion = MCP_PROTOCOL_LATEST;
     } catch {
-      await this.#request(
+      const init = (await this.#request(
         'initialize',
         {
           protocolVersion: MCP_PROTOCOL_FALLBACK,
@@ -125,7 +154,8 @@ export class StdioMcpTransport implements McpTransport {
           clientInfo: { name: 'samcode', version: '1.0.0' },
         },
         signal,
-      );
+      )) as { capabilities?: Record<string, unknown> } | undefined;
+      this.capabilities = init?.capabilities;
       this.protocolVersion = MCP_PROTOCOL_FALLBACK;
       this.#notify('notifications/initialized', {});
     }
@@ -148,6 +178,46 @@ export class StdioMcpTransport implements McpTransport {
     };
     const res = (await this.#request('tools/call', params, signal)) as McpCallResult;
     return res ?? { content: [] };
+  }
+
+  async listResources(signal?: AbortSignal): Promise<McpResourceSpec[]> {
+    const res = (await this.#request(
+      'resources/list',
+      this.protocolVersion === MCP_PROTOCOL_LATEST ? { _meta: clientMeta(this.protocolVersion) } : {},
+      signal,
+    )) as { resources?: McpResourceSpec[] };
+    return res?.resources ?? [];
+  }
+
+  async readResource(uri: string, signal?: AbortSignal): Promise<McpResourceReadResult> {
+    const res = (await this.#request(
+      'resources/read',
+      { uri, ...(this.protocolVersion === MCP_PROTOCOL_LATEST ? { _meta: clientMeta(this.protocolVersion) } : {}) },
+      signal,
+    )) as McpResourceReadResult;
+    return res ?? { contents: [] };
+  }
+
+  async listPrompts(signal?: AbortSignal): Promise<McpPromptSpec[]> {
+    const res = (await this.#request(
+      'prompts/list',
+      this.protocolVersion === MCP_PROTOCOL_LATEST ? { _meta: clientMeta(this.protocolVersion) } : {},
+      signal,
+    )) as { prompts?: McpPromptSpec[] };
+    return res?.prompts ?? [];
+  }
+
+  async getPrompt(name: string, args?: Record<string, string>, signal?: AbortSignal): Promise<McpPromptResult> {
+    const res = (await this.#request(
+      'prompts/get',
+      {
+        name,
+        ...(args ? { arguments: args } : {}),
+        ...(this.protocolVersion === MCP_PROTOCOL_LATEST ? { _meta: clientMeta(this.protocolVersion) } : {}),
+      },
+      signal,
+    )) as McpPromptResult;
+    return res ?? { messages: [] };
   }
 
   async close(): Promise<void> {
@@ -198,6 +268,7 @@ export class StdioMcpTransport implements McpTransport {
 export class HttpMcpTransport implements McpTransport {
   protocolVersion: string = MCP_PROTOCOL_LATEST;
   readonly warnings: string[] = [];
+  capabilities: Record<string, unknown> | undefined;
   readonly #url: string;
   readonly #headers: Readonly<Record<string, string>>;
   readonly #fetch: typeof globalThis.fetch;
@@ -219,7 +290,7 @@ export class HttpMcpTransport implements McpTransport {
 
   async connect(signal?: AbortSignal): Promise<void> {
     try {
-      await this.#post(
+      const init = (await this.#post(
         'initialize',
         {
           protocolVersion: MCP_PROTOCOL_LATEST,
@@ -228,12 +299,13 @@ export class HttpMcpTransport implements McpTransport {
           _meta: clientMeta(MCP_PROTOCOL_LATEST),
         },
         signal,
-      );
+      )) as { capabilities?: Record<string, unknown> } | undefined;
+      this.capabilities = init?.capabilities;
       this.protocolVersion = MCP_PROTOCOL_LATEST;
     } catch (err) {
       const msg = (err as Error).message ?? '';
       if (msg.includes('401') || msg.includes('403')) throw err;
-      await this.#post(
+      const init = (await this.#post(
         'initialize',
         {
           protocolVersion: MCP_PROTOCOL_FALLBACK,
@@ -241,7 +313,8 @@ export class HttpMcpTransport implements McpTransport {
           clientInfo: { name: 'samcode', version: '1.0.0' },
         },
         signal,
-      );
+      )) as { capabilities?: Record<string, unknown> } | undefined;
+      this.capabilities = init?.capabilities;
       this.protocolVersion = MCP_PROTOCOL_FALLBACK;
     }
   }
@@ -266,6 +339,46 @@ export class HttpMcpTransport implements McpTransport {
       signal,
     )) as McpCallResult;
     return res ?? { content: [] };
+  }
+
+  async listResources(signal?: AbortSignal): Promise<McpResourceSpec[]> {
+    const res = (await this.#post(
+      'resources/list',
+      this.protocolVersion === MCP_PROTOCOL_LATEST ? { _meta: clientMeta(this.protocolVersion) } : {},
+      signal,
+    )) as { resources?: McpResourceSpec[] };
+    return res?.resources ?? [];
+  }
+
+  async readResource(uri: string, signal?: AbortSignal): Promise<McpResourceReadResult> {
+    const res = (await this.#post(
+      'resources/read',
+      { uri, ...(this.protocolVersion === MCP_PROTOCOL_LATEST ? { _meta: clientMeta(this.protocolVersion) } : {}) },
+      signal,
+    )) as McpResourceReadResult;
+    return res ?? { contents: [] };
+  }
+
+  async listPrompts(signal?: AbortSignal): Promise<McpPromptSpec[]> {
+    const res = (await this.#post(
+      'prompts/list',
+      this.protocolVersion === MCP_PROTOCOL_LATEST ? { _meta: clientMeta(this.protocolVersion) } : {},
+      signal,
+    )) as { prompts?: McpPromptSpec[] };
+    return res?.prompts ?? [];
+  }
+
+  async getPrompt(name: string, args?: Record<string, string>, signal?: AbortSignal): Promise<McpPromptResult> {
+    const res = (await this.#post(
+      'prompts/get',
+      {
+        name,
+        ...(args ? { arguments: args } : {}),
+        ...(this.protocolVersion === MCP_PROTOCOL_LATEST ? { _meta: clientMeta(this.protocolVersion) } : {}),
+      },
+      signal,
+    )) as McpPromptResult;
+    return res ?? { messages: [] };
   }
 
   async close(): Promise<void> {

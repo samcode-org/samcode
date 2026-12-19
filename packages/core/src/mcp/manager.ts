@@ -13,7 +13,16 @@ import type { EventBus } from '../bus/bus.js';
 import type { McpServerConfig } from '../config/schema.js';
 import type { ToolRegistry } from '../tool/registry.js';
 import { defineTool } from '../tool/types.js';
-import { HttpMcpTransport, type McpTransport, StdioMcpTransport } from './transport.js';
+import type { McpTokenStore } from './oauth.js';
+import {
+  HttpMcpTransport,
+  type McpPromptResult,
+  type McpPromptSpec,
+  type McpResourceReadResult,
+  type McpResourceSpec,
+  type McpTransport,
+  StdioMcpTransport,
+} from './transport.js';
 
 export const MAX_MCP_DESCRIPTION_CHARS = 1_024;
 export const MAX_MCP_TOOLS_WARNING = 40;
@@ -32,8 +41,19 @@ export interface McpManagerOptions {
   bus?: EventBus;
   trusted?: boolean;
   fetch?: typeof globalThis.fetch;
+  tokenStore?: McpTokenStore;
   retryDelayMs?: number;
   onWarning?: (message: string) => void;
+}
+
+export interface ManagedMcpResource extends McpResourceSpec {
+  server: string;
+  mention: string;
+}
+
+export interface ManagedMcpPrompt extends McpPromptSpec {
+  server: string;
+  command: string;
 }
 
 interface ManagedServer {
@@ -41,6 +61,8 @@ interface ManagedServer {
   state: McpServerState;
   transport?: McpTransport;
   registeredTools: string[];
+  resources: McpResourceSpec[];
+  prompts: McpPromptSpec[];
   error?: string;
 }
 
@@ -70,6 +92,8 @@ export class McpManager {
         entry,
         state: disabled ? 'disabled' : 'connecting',
         registeredTools: [],
+        resources: [],
+        prompts: [],
         ...(untrustedProject ? { error: 'Untrusted folder — enable after trusting.' } : {}),
       });
     }
@@ -111,7 +135,11 @@ export class McpManager {
     const baseDelay = this.#o.retryDelayMs ?? 250;
     let lastError = '';
     for (let attempt = 1; attempt <= MAX_MCP_RETRIES; attempt++) {
-      const transport = this.#createTransport(srv.entry.config);
+      const oauthToken =
+        srv.entry.config.type === 'remote' && srv.entry.config.oauth && this.#o.tokenStore
+          ? await this.#o.tokenStore.get(name)
+          : undefined;
+      const transport = this.#createTransport(srv.entry.config, oauthToken?.accessToken);
       try {
         await transport.connect(signal);
         const specs = await transport.listTools(signal);
@@ -122,6 +150,14 @@ export class McpManager {
 
         srv.transport = transport;
         srv.registeredTools = [];
+        srv.resources =
+          !transport.capabilities || 'resources' in transport.capabilities
+            ? ((await transport.listResources?.(signal).catch(() => [])) ?? [])
+            : [];
+        srv.prompts =
+          !transport.capabilities || 'prompts' in transport.capabilities
+            ? ((await transport.listPrompts?.(signal).catch(() => [])) ?? [])
+            : [];
         for (const spec of filtered) {
           const fullName = mcpToolName(name, spec.name);
           srv.registeredTools.push(fullName);
@@ -164,6 +200,53 @@ export class McpManager {
     this.#setState(srv, 'failed', lastError || 'Connection failed after 3 attempts.');
   }
 
+  /** All discovered resources across connected MCP servers (`@server:uri`). */
+  listResources(): ManagedMcpResource[] {
+    const out: ManagedMcpResource[] = [];
+    for (const [name, srv] of this.#servers) {
+      if (srv.state !== 'connected') continue;
+      for (const r of srv.resources) {
+        out.push({ ...r, server: name, mention: `@${name}:${r.uri}` });
+      }
+    }
+    return out;
+  }
+
+  /** Read a resource from a connected MCP server. */
+  async readResource(serverName: string, uri: string, signal?: AbortSignal): Promise<McpResourceReadResult> {
+    const srv = this.#servers.get(serverName);
+    if (!srv?.transport?.readResource || srv.state !== 'connected') {
+      throw new Error(`MCP server "${serverName}" is not connected or does not support resources.`);
+    }
+    return srv.transport.readResource(uri, signal);
+  }
+
+  /** All discovered prompts across connected MCP servers (`/mcp__server__prompt`). */
+  listPrompts(): ManagedMcpPrompt[] {
+    const out: ManagedMcpPrompt[] = [];
+    for (const [name, srv] of this.#servers) {
+      if (srv.state !== 'connected') continue;
+      for (const p of srv.prompts) {
+        out.push({ ...p, server: name, command: mcpToolName(name, p.name) });
+      }
+    }
+    return out;
+  }
+
+  /** Fetch a rendered prompt from a connected MCP server. */
+  async getPrompt(
+    serverName: string,
+    promptName: string,
+    args?: Record<string, string>,
+    signal?: AbortSignal,
+  ): Promise<McpPromptResult> {
+    const srv = this.#servers.get(serverName);
+    if (!srv?.transport?.getPrompt || srv.state !== 'connected') {
+      throw new Error(`MCP server "${serverName}" is not connected or does not support prompts.`);
+    }
+    return srv.transport.getPrompt(promptName, args, signal);
+  }
+
   /** Close all active transports and unregister their tools. */
   async closeAll(): Promise<void> {
     for (const srv of this.#servers.values()) {
@@ -171,7 +254,7 @@ export class McpManager {
     }
   }
 
-  #createTransport(cfg: McpServerConfig): McpTransport {
+  #createTransport(cfg: McpServerConfig, bearerToken?: string): McpTransport {
     if (cfg.type === 'local') {
       return new StdioMcpTransport({
         command: cfg.command ?? [],
@@ -179,9 +262,15 @@ export class McpManager {
         ...(cfg.timeoutMs ? { timeoutMs: cfg.timeoutMs } : {}),
       });
     }
+    const headers: Record<string, string> = {
+      ...(cfg.headers ?? {}),
+      ...(bearerToken && !cfg.headers?.Authorization && !cfg.headers?.authorization
+        ? { Authorization: `Bearer ${bearerToken}` }
+        : {}),
+    };
     return new HttpMcpTransport({
       url: cfg.url ?? '',
-      ...(cfg.headers ? { headers: cfg.headers } : {}),
+      ...(Object.keys(headers).length > 0 ? { headers } : {}),
       ...(this.#o.fetch ? { fetch: this.#o.fetch } : {}),
       ...(cfg.timeoutMs ? { timeoutMs: cfg.timeoutMs } : {}),
     });
@@ -192,6 +281,8 @@ export class McpManager {
       this.#o.tools?.unregister(toolName);
     }
     srv.registeredTools = [];
+    srv.resources = [];
+    srv.prompts = [];
     if (srv.transport) {
       await srv.transport.close().catch(() => undefined);
       srv.transport = undefined;
