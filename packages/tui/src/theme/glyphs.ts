@@ -1,7 +1,10 @@
 /** Glyphs with ASCII fallback ([S03] §5, `ui.asciiOnly`) and spinner frames (`ui.reducedMotion`). */
 
 export interface Glyphs {
+  /** The core of the `{ ■ }` mark: marks SamCode's replies. */
   brand: string;
+  /** The one-line logo, for the header and narrow screens. */
+  logo: string;
   user: string;
   toolRunning: string;
   toolDone: string;
@@ -16,7 +19,8 @@ export interface Glyphs {
 }
 
 export const UNICODE_GLYPHS: Glyphs = {
-  brand: '✦',
+  brand: '■',
+  logo: '{■}',
   user: '›',
   toolRunning: '⏺',
   toolDone: '✓',
@@ -32,6 +36,7 @@ export const UNICODE_GLYPHS: Glyphs = {
 
 export const ASCII_GLYPHS: Glyphs = {
   brand: '*',
+  logo: '{#}',
   user: '>',
   toolRunning: 'o',
   toolDone: '+',

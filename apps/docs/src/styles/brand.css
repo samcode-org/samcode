@@ -1,0 +1,19 @@
+/*
+ * SamCode brand colours for Starlight (brand guide: colour). Links and accents use the deep green on
+ * light pages (#13804D, 4.97:1 on white) and the bright green on dark pages (#1FAF6B, 7.01:1 on ink).
+ * Backgrounds are the brand Paper and Ink.
+ */
+:root {
+  --sl-color-accent-low: #0b2e1d;
+  --sl-color-accent: #1faf6b;
+  --sl-color-accent-high: #a7ebc8;
+  --sl-color-black: #09090b;
+}
+
+:root[data-theme="light"] {
+  --sl-color-accent-low: #d3f2e1;
+  --sl-color-accent: #13804d;
+  --sl-color-accent-high: #0b4d2e;
+  --sl-color-white: #09090b;
+  --sl-color-black: #fafafa;
+}

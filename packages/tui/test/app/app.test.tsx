@@ -103,7 +103,7 @@ describe('App', () => {
     // The last write with the code is the finished reply (the gate let it through to <Static>).
     const last = stdout.writes.filter((w) => w.includes('GATE_CHECK')).at(-1) ?? '';
     expect(plain(last)).toContain('GATE_CHECK = 41 + 1');
-    expect(out).toContain('✦ Here:');
+    expect(out).toContain('■ Here:');
   });
 
   it('answers a permission ask with a number key and shows the 5 options', async () => {

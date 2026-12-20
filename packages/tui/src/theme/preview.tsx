@@ -13,7 +13,7 @@ export function ThemePreview(props: { width: number; height?: number }) {
     <Box flexDirection="column" width={props.width} {...(props.height ? { height: props.height } : {})}>
       <Text>
         <Text color={c('primary')} bold>
-          {glyphs.brand} samcode
+          {glyphs.logo} samcode
         </Text>
         <Text color={c('textMuted')}> · demo · main </Text>
         <Text color={c('agent.build')} inverse={theme.mono}>

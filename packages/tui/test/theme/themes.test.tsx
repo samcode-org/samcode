@@ -1,5 +1,6 @@
 import { render } from 'ink-testing-library';
 import { describe, expect, it } from 'vitest';
+import { contrastRatio } from '../../src/theme/color.js';
 import { ThemeProvider, themeContextValue } from '../../src/theme/context.js';
 import { contrastFailures } from '../../src/theme/contrast.js';
 import { BUILTIN_THEMES, createTheme, resolveTheme, themeNames } from '../../src/theme/engine.js';
@@ -44,8 +45,36 @@ describe('S7.1 AC1 — built-in themes', () => {
       diffDelBg: '#3A1618',
       'agent.review': '#C084FC',
     });
-    expect(resolveTheme('samcode-light').tokens).toMatchObject({ bg: '#FBFAF7', primary: '#13804D', info: '#3A4BC2' });
+    expect(resolveTheme('samcode-light').tokens).toMatchObject({
+      bg: '#FBFAF7',
+      bgPanel: '#F6F5F0',
+      primary: '#13804D',
+      success: '#116329',
+      info: '#3A4BC2',
+    });
     expect(resolveTheme('high-contrast-dark').tokens.borderFocus).toBe('#FFD400');
+  });
+});
+
+const BACKGROUNDS = new Set(['bg', 'bgPanel', 'bgSelected', 'border', 'diffAddBg', 'diffDelBg', 'md.codeBg']);
+
+describe('SamCode brand themes (brand guide: colour and contrast)', () => {
+  it.each(['samcode-dark', 'samcode-light'])('%s: every text colour reaches 4.5:1 on bg and bgPanel', (name) => {
+    const tokens = resolveTheme(name).tokens;
+    const failures = Object.entries(tokens)
+      .filter(([k]) => !BACKGROUNDS.has(k))
+      .flatMap(([k, v]) =>
+        (['bg', 'bgPanel'] as const)
+          .map((b) => ({ fg: k, bg: b, ratio: Math.round(contrastRatio(v, tokens[b]) * 100) / 100 }))
+          .filter((r) => r.ratio < 4.5),
+      );
+    expect(failures).toEqual([]);
+  });
+
+  it.each(['samcode-dark', 'samcode-light'])('%s: the brand green is not also the success green', (name) => {
+    const tokens = resolveTheme(name).tokens;
+    expect(tokens.success).not.toBe(tokens.primary);
+    expect(tokens.diffAdd).not.toBe(tokens.primary);
   });
 });
 

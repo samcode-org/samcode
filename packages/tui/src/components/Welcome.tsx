@@ -1,13 +1,14 @@
 /**
- * Welcome box at the top of the conversation (owner request, 2026-12-14): the large SAMCODE
- * wordmark in brand colours ([S03] §1), tagline and version, then the session summary: model,
- * provider, reasoning effort, agent and project. Narrow terminals (< 50 cols) and `--plain` get the
- * one-line wordmark `✦ samcode` instead of the block letters (4 rows, star on the left).
+ * Welcome box at the top of the conversation (owner request, 2026-12-14): the SamCode logo ([S03] §1),
+ * tagline and version, then the session summary: model, provider, reasoning effort, agent and
+ * project. The logo follows the brand guide: the `{ ■ }` symbol in brand green and the `SamCode`
+ * wordmark in the text colour, never amber. Narrow terminals and `--plain` get the one-line logo
+ * `{■} samcode` instead of the block letters.
  */
 import { Box, Text } from 'ink';
 import { t } from '../i18n/en.js';
 import { useTheme } from '../theme/context.js';
-import { wordmark } from './wordmark.js';
+import { logo } from './wordmark.js';
 
 export interface WelcomeInfo {
   version?: string;
@@ -33,9 +34,9 @@ export function Welcome(props: {
   const c = theme.color;
   const { info } = props;
   const ascii = glyphs.brand === '*';
-  const mark = wordmark(ascii);
-  // Border (2) + padding (4) + star column (3).
-  const big = !plain && props.width - 9 >= mark.width;
+  const mark = logo(ascii);
+  // Border (2) + padding (4).
+  const big = !plain && props.width - 6 >= mark.width;
   const modelId = info.model ? info.model.split('/').slice(1).join('/') || info.model : undefined;
   const rows: [string, string, string?][] = [
     [
@@ -60,31 +61,21 @@ export function Welcome(props: {
       marginBottom={1}
     >
       {big ? (
-        <Box flexDirection="row">
-          {/* The brand star, level with the middle of the letters. */}
-          <Box flexDirection="column" marginRight={2}>
-            {mark.sam.map((row, i) => (
-              <Text key={`s${row}`} color={c('accent')} bold>
-                {i === 1 ? glyphs.brand : ' '}
-              </Text>
-            ))}
-          </Box>
-          <Box flexDirection="column">
-            {mark.sam.map((row, i) => (
-              <Text key={`w${row}${mark.code[i]}`} wrap="truncate-end">
-                <Text color={c('primary')}>{row}</Text>
-                {'  '}
-                <Text color={c('accent')}>{mark.code[i]}</Text>
-              </Text>
-            ))}
-          </Box>
+        <Box flexDirection="column">
+          {mark.symbol.map((row, i) => (
+            <Text key={`l${row}${mark.word[i]}`} wrap="truncate-end" bold>
+              <Text color={c('primary')}>{row}</Text>
+              {' '.repeat(mark.gap)}
+              <Text color={c('text')}>{mark.word[i]}</Text>
+            </Text>
+          ))}
         </Box>
       ) : null}
       <Box justifyContent="space-between" marginTop={big ? 1 : 0}>
         <Text>
           {big ? null : (
             <Text color={c('primary')} bold>
-              {glyphs.brand} samcode{' '}
+              {glyphs.logo} samcode{' '}
             </Text>
           )}
           <Text color={c('textMuted')}>{t('app.tagline')}</Text>

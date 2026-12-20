@@ -1,5 +1,5 @@
 /**
- * `✦ samcode · <project> · ⎇ <branch> ●` + agent badge ([S03] §6 `Header`, [S11] §2); `●` marks
+ * `{■} samcode · <project> · ⎇ <branch> ●` + agent badge ([S03] §6 `Header`, [S11] §2); `●` marks
  * uncommitted changes. The inline shell shows the same facts in the welcome box (D38).
  */
 import { Box, Text } from 'ink';
@@ -14,7 +14,7 @@ export function Header(props: { project: string; branch?: string; dirty?: boolea
       <Box justifyContent="space-between">
         <Text>
           <Text color={c('primary')} bold>
-            {glyphs.brand} samcode
+            {glyphs.logo} samcode
           </Text>
           <Text color={c('textMuted')}>
             {' · '}

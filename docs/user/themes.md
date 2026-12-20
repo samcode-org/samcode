@@ -25,9 +25,25 @@ SamCode detects colour support from `COLORTERM` and `TERM`:
 
 ## Accessibility
 
-- `"ui": { "asciiOnly": true }` replaces Unicode glyphs (`✦ › ✓ ✗ ⚠`) with ASCII.
+- `"ui": { "asciiOnly": true }` replaces Unicode glyphs (`■ › ✓ ✗ ⚠`, and the `{■}` logo) with ASCII.
 - `"ui": { "reducedMotion": true }` shows a static `…` instead of a spinner.
 - Every built-in theme meets WCAG AA (4.5:1) for the text and background pairs it paints.
+
+## SamCode brand colours
+
+`samcode-dark` and `samcode-light` follow the SamCode brand guide. Brand green marks SamCode itself
+(the `{ ■ }` logo, replies, focus and the build agent). Status colours are separate, so "passed" is
+never the brand colour, and every status also shows `✓`, `✗` or `⚠`, so it doesn't rely on colour
+alone. Every text colour in both themes reaches 4.5:1 on the background and on panels.
+
+| Role | `samcode-dark` | `samcode-light` |
+|---|---|---|
+| Brand green (`primary`) | `#1FAF6B` | `#13804D` |
+| Success | `#3DD68C` | `#116329` |
+| Warning | `#F5B83D` | `#956400` |
+| Danger | `#E85B5F` | `#C62A2F` |
+| Accent (your prompt, menus) | `#E8C07D` | `#8A5508` |
+| Background / panel | `#16181D` / `#1E2128` | `#FBFAF7` / `#F6F5F0` |
 
 ## Gallery
 

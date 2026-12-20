@@ -20,8 +20,8 @@ const TONE: Record<NoteTone, TokenName> = {
 };
 
 /**
- * An assistant reply: `✦` then the Markdown, indented under it. `cont`: a later paragraph of the
- * same reply (indented, no `✦`). `live`: still streaming, so only the tail that fits in the window
+ * An assistant reply: `■` (brand green) then the Markdown, indented under it. `cont`: a later paragraph of the
+ * same reply (indented, no `■`). `live`: still streaming, so only the tail that fits in the window
  * is drawn (a live region taller than the window duplicates itself in the scrollback).
  */
 export function AssistantText(props: { text: string; cont?: boolean; live?: boolean }) {
@@ -32,7 +32,7 @@ export function AssistantText(props: { text: string; cont?: boolean; live?: bool
   const fit = props.live ? fitRows(props.text, Math.max(3, (rows || 24) - 8), width) : { text: props.text, cut: false };
   return (
     <Box flexDirection="row">
-      <Text color={theme.color('accent')}>{props.cont ? '  ' : `${glyphs.brand} `}</Text>
+      <Text color={theme.color('primary')}>{props.cont ? '  ' : `${glyphs.brand} `}</Text>
       <Box flexDirection="column" width={width}>
         {fit.cut ? <Text color={theme.color('textSubtle')}>…</Text> : null}
         <Markdown text={fit.text} width={width} />

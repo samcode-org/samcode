@@ -26,7 +26,7 @@ export type NoteTone = 'info' | 'success' | 'warning' | 'error';
 export type DoneItem =
   | { kind: 'banner'; id: string }
   | { kind: 'user'; id: string; text: string }
-  /** `cont`: a later paragraph of a reply already started (no `✦`). */
+  /** `cont`: a later paragraph of a reply already started (no `■`). */
   | { kind: 'text'; id: string; text: string; cont?: boolean }
   | { kind: 'reasoning'; id: string; chars: number }
   | { kind: 'tool'; id: string; part: ToolCallPart; output: string; expanded?: boolean }

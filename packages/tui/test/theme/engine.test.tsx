@@ -131,7 +131,9 @@ describe('theme files: extends, defs, errors ([S03] §3.1)', () => {
 describe('glyphs ([S03] §5)', () => {
   it('ASCII fallback and spinner frames honour asciiOnly, reducedMotion and plain', () => {
     expect(glyphsFor({ asciiOnly: true })).toBe(ASCII_GLYPHS);
-    expect(glyphsFor({}).brand).toBe('✦');
+    expect(glyphsFor({}).brand).toBe('■');
+    expect(glyphsFor({}).logo).toBe('{■}');
+    expect(glyphsFor({ asciiOnly: true }).logo).toBe('{#}');
     expect(spinnerFrames({})).toHaveLength(10);
     expect(spinnerFrames({ asciiOnly: true })).toEqual(['|', '/', '-', '\\']);
     expect(spinnerFrames({ reducedMotion: true })).toBe(SPINNER_STATIC);
