@@ -1,6 +1,6 @@
 {
   "name": "@samcode-code/tui",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "SamCode terminal UI (Ink). Talks to core only through CoreAPI/CoreClient.",
   "license": "MIT",

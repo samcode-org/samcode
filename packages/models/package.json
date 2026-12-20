@@ -1,6 +1,6 @@
 {
   "name": "@samcode-code/models",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "private": true,
   "description": "Bundled SamCode model catalogue and updater.",
   "license": "MIT",

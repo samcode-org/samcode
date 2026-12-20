@@ -1,6 +1,6 @@
 {
   "name": "@samcode-code/plugin",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "private": true,
   "description": "Public plugin types and helpers for SamCode plugins.",
   "license": "MIT",

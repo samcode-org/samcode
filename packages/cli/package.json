@@ -1,6 +1,6 @@
 {
   "name": "@samcode-code/cli",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "The samcode command: argument parsing, subcommands, launches the TUI.",
   "license": "MIT",
