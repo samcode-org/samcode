@@ -206,6 +206,6 @@ describe('trusted folders', () => {
     expect(frame()).toMatch(/untrusted \/work\/app\/vendor/);
     await keys('\r');
     expect(revokeTrust).toHaveBeenCalledWith('/work/app');
-    expect(frame()).toContain('Forgot the trust decision for /work/app.');
+    await vi.waitFor(() => expect(frame()).toContain('Forgot the trust decision for /work/app.'));
   });
 });
