@@ -9,8 +9,8 @@ import { wrapLinuxSandbox } from './linux.js';
 import { buildMacosProfile, wrapMacosSandbox } from './macos.js';
 import type { SandboxBackend, SandboxConfig, SandboxWrapResult } from './types.js';
 
-export { DEFAULT_SANDBOX_DOCKER_IMAGE, buildMacosProfile, wrapDockerSandbox, wrapLinuxSandbox, wrapMacosSandbox };
 export type { SandboxBackend, SandboxConfig, SandboxWrapResult };
+export { buildMacosProfile, DEFAULT_SANDBOX_DOCKER_IMAGE, wrapDockerSandbox, wrapLinuxSandbox, wrapMacosSandbox };
 
 export interface SandboxDetectOptions {
   platform?: NodeJS.Platform;

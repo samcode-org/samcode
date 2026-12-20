@@ -69,7 +69,7 @@ export function htmlToMarkdown(html: string): string {
   const stash = (value: string): string => {
     const id = placeholders.length;
     placeholders.push(value);
-    return `\x00SAMCODE_MD_${id}\x00`;
+    return `@@SAMCODE_MD_${id}@@`;
   };
 
   let out = html.replace(/\r\n?/g, '\n');
@@ -157,7 +157,7 @@ export function htmlToMarkdown(html: string): string {
     .trim();
 
   // Restore code blocks.
-  out = out.replace(/\x00SAMCODE_MD_(\d+)\x00/g, (_m, idx: string) => placeholders[Number.parseInt(idx, 10)] ?? '');
+  out = out.replace(/@@SAMCODE_MD_(\d+)@@/g, (_m, idx: string) => placeholders[Number.parseInt(idx, 10)] ?? '');
 
   return out;
 }

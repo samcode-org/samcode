@@ -151,8 +151,7 @@ function normalizePath(filePath: string): string {
 function extractFilesFromDiff(diff: string): string[] {
   const seen = new Set<string>();
   const diffHeaderRe = /^diff --git a\/(.+?) b\/(.+?)$/gm;
-  let match: RegExpExecArray | null;
-  while ((match = diffHeaderRe.exec(diff)) !== null) {
+  for (let match = diffHeaderRe.exec(diff); match !== null; match = diffHeaderRe.exec(diff)) {
     const target = normalizePath(match[2] ?? match[1] ?? '');
     if (target && target !== '/dev/null') seen.add(target);
   }
