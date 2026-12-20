@@ -126,4 +126,22 @@ describe('reducer', () => {
     expect(text).toContain('why is build failing');
     expect(text).not.toContain('{ big }');
   });
+
+  it('renders UPDATE_AVAILABLE as a non-fatal info note with upgrade hint', () => {
+    const s = reducer(start(), {
+      type: 'event',
+      event: ev('error', {
+        code: 'UPDATE_AVAILABLE',
+        message: 'Update available: v0.1.0-beta.2 (current: v0.1.0-beta.1).',
+        hint: 'Run `samcode upgrade --channel beta` to update.',
+      }),
+    });
+    const last = s.done.at(-1);
+    expect(last).toMatchObject({
+      kind: 'note',
+      tone: 'info',
+      text: 'Update available: v0.1.0-beta.2 (current: v0.1.0-beta.1).',
+      hint: 'Run `samcode upgrade --channel beta` to update.',
+    });
+  });
 });

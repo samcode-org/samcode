@@ -305,6 +305,7 @@ function onEvent(s: UiState, e: SamCodeEvent): UiState {
     case 'error': {
       const d = e.data as ErrorData;
       // Retries are progress, not failures.
+      if (d.code === 'UPDATE_AVAILABLE') return note(s, d.message, 'info', d.hint || undefined);
       return d.code === 'PROVIDER_RETRY' ? note(s, d.message, 'warning', d.hint || undefined) : errorNote(s, d);
     }
     default:

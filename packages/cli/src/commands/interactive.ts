@@ -4,7 +4,7 @@
  * keeps its last valid content and a note explains (S7.3 AC2).
  */
 import { basename, join } from 'node:path';
-import type { ModelRef } from '@samcode-code/core';
+import { checkForUpdate, type ModelRef, type UpdateChannel } from '@samcode-code/core';
 import { launchTui, readGitBranch, readGitDirty } from '@samcode-code/tui';
 import { createAuthBridge } from '../auth-bridge.js';
 import type { CliContext } from '../core.js';
@@ -90,6 +90,33 @@ export async function startInteractive(opts: InteractiveOptions, ctx: CliContext
     // Lazy MCP connect after startup (never blocks TUI launch, [S12] §1.3).
     const mcpAbort = new AbortController();
     queueMicrotask(() => void core.mcp.connectAll(mcpAbort.signal));
+    // Non-blocking daily update check (never blocks startup or fails offline, [S06] §7 / Task 8.4).
+    if (core.config.autoupdate !== 'off' && !ctx.env.SAMCODE_TEST_MODEL) {
+      const currentVersion = samcodeVersion();
+      const channel: UpdateChannel =
+        core.config.channel ??
+        (currentVersion.includes('-beta') ? 'beta' : currentVersion.includes('-nightly') ? 'nightly' : 'stable');
+      queueMicrotask(() => {
+        void checkForUpdate({
+          currentVersion,
+          stateDir: core.paths.state,
+          channel,
+          fetch: ctx.fetch,
+        })
+          .then((res) => {
+            if (!res?.updateAvailable) return;
+            core.bus.emit('error', {
+              code: 'UPDATE_AVAILABLE',
+              message: `Update available: v${res.latestVersion} (current: v${res.currentVersion}).`,
+              hint:
+                channel === 'stable'
+                  ? 'Run `samcode upgrade` to update.'
+                  : `Run \`samcode upgrade --channel ${channel}\` to update.`,
+            });
+          })
+          .catch(() => {});
+      });
+    }
     await launchTui({
       client: core.client,
       cwd: projectDir,
