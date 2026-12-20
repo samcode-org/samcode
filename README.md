@@ -1,6 +1,11 @@
-# SamCode
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/samcode-logo-dark.svg">
+    <img src="docs/assets/brand/samcode-logo-light.svg" alt="SamCode" width="360">
+  </picture>
+</h1>
 
-**The open-source coding agent for your terminal that works with any model.**
+<p align="center"><strong>The open-source coding agent for your terminal that works with any model.</strong></p>
 
 SamCode reads your project, edits files, runs commands and tests, and explains what it's doing, all
 from your terminal. Bring any model: Claude, GPT, Gemini, DeepSeek, Grok, open models on OpenRouter
