@@ -8,7 +8,21 @@ Welcome to **SamCode** — an MIT-licensed terminal coding agent built in TypeSc
 ## Quick Start
 
 ```bash
-curl -fsSL https://samcode.dev/install | bash
+npm install -g @samcode-code/cli@beta
+samcode
+```
+
+Or install the standalone binary on macOS / Linux:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/samcode-org/samcode/main/apps/web/public/install | SAMCODE_VERSION=v0.1.0-beta.1 bash
+samcode
+```
+
+Or on Windows (PowerShell):
+
+```powershell
+$env:SAMCODE_VERSION='v0.1.0-beta.1'; irm https://raw.githubusercontent.com/samcode-org/samcode/main/apps/web/public/install.ps1 | iex
 samcode
 ```
 

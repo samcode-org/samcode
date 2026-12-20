@@ -2,10 +2,34 @@
 
 SamCode runs on **macOS**, **Linux** and **Windows** (64-bit Intel/AMD or ARM).
 
-> **Status: pre-release.** No public release exists yet, so SamCode can't be installed with
-> `npm`, Homebrew, Scoop, winget or a one-line script. Until then, [build it from
-> source](#install-from-source-works-today); it takes about five minutes. The
-> [release channels](#after-the-first-release) below will work once version 1.0 is published.
+> **Status: public beta (`v0.1.0-beta.1`).** You can install SamCode right now via
+> **npm** or a **prebuilt standalone binary** (macOS, Linux, Windows). You can also
+> [build from source](#install-from-source-works-today).
+
+## Quick install (`v0.1.0-beta.1`)
+
+**npm** (Node.js 22+):
+
+```bash
+npm install -g @samcode-code/cli@beta
+# or run without installing:
+npx @samcode-code/cli@beta
+```
+
+**macOS / Linux** (standalone binary, SHA-256 verified):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/samcode-org/samcode/main/apps/web/public/install | SAMCODE_VERSION=v0.1.0-beta.1 bash
+```
+
+**Windows** (PowerShell, standalone binary, SHA-256 verified):
+
+```powershell
+$env:SAMCODE_VERSION='v0.1.0-beta.1'; irm https://raw.githubusercontent.com/samcode-org/samcode/main/apps/web/public/install.ps1 | iex
+```
+
+**Direct download:** grab the archive for your OS/architecture and `SHA256SUMS` from
+[GitHub Releases](https://github.com/samcode-org/samcode/releases/tag/v0.1.0-beta.1).
 
 ## Requirements
 

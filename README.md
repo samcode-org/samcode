@@ -9,8 +9,7 @@ from your terminal. Bring any model: Claude, GPT, Gemini, DeepSeek, Grok, open m
 [![CI](https://github.com/samcode-org/samcode/actions/workflows/ci.yml/badge.svg)](https://github.com/samcode-org/samcode/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-> **Status: pre-release.** SamCode works end to end but hasn't had its first release yet, so it's
-> installed from source for now. See [installation](docs/user/installation.md).
+> **Status: public beta (`v0.1.0-beta.1`).** Install via npm or a prebuilt binary below. See [installation](docs/user/installation.md).
 
 ## Features
 
@@ -36,17 +35,27 @@ from your terminal. Bring any model: Claude, GPT, Gemini, DeepSeek, Grok, open m
 
 ## Install
 
-Until the first release, build from source (needs [Git](https://git-scm.com) and [Bun](https://bun.sh) 1.4.2+):
+**Via npm** (Node.js 22+):
 
 ```bash
-git clone https://github.com/samcode-org/samcode.git
-cd samcode
-bun install
-bun run build          # creates dist/bin/samcode-<os>-<arch>
+npm install -g @samcode-code/cli@beta
+# or run without installing:
+npx @samcode-code/cli@beta
 ```
 
-Then put the binary on your PATH. **Step-by-step instructions for macOS, Linux and Windows:**
-[docs/user/installation.md](docs/user/installation.md).
+**macOS / Linux** (standalone binary, verifies SHA-256 checksum):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/samcode-org/samcode/main/apps/web/public/install | SAMCODE_VERSION=v0.1.0-beta.1 bash
+```
+
+**Windows** (PowerShell, standalone binary):
+
+```powershell
+$env:SAMCODE_VERSION='v0.1.0-beta.1'; irm https://raw.githubusercontent.com/samcode-org/samcode/main/apps/web/public/install.ps1 | iex
+```
+
+You can also download archives directly from [GitHub Releases](https://github.com/samcode-org/samcode/releases/tag/v0.1.0-beta.1) or build from source. Full guide for macOS, Linux and Windows: [docs/user/installation.md](docs/user/installation.md).
 
 ## Quick start
 
