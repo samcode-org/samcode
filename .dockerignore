@@ -13,4 +13,7 @@ BUILD-PLAN.md
 docs/dev/prototype-behaviour.md
 evals
 apps
+!apps/docs/package.json
+!apps/web/package.json
 integrations
+!integrations/github-action/package.json
