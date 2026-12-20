@@ -1,8 +1,5 @@
-/**
- * The interactive shell ([S04] S6.1, [S11] §1–§2): finished items go to `<Static>` (written once,
- * native scrollback); the live region holds the streaming message, running tool cards, the current
- * dialog, the input box and the status bar. State comes only from core events via `CoreClient`.
- */
+/** The interactive shell ([S04] S6.1, [S11] §1–§2), laid out by `Screen` (fullscreen by default, or inline).
+ *  State comes only from core events via `CoreClient`; finished items, live region, input, status bar. */
 import type { ModelRef, PermissionAnswer } from '@samcode-code/core';
 import { Box, useApp, useInput, useWindowSize } from 'ink';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
@@ -31,6 +28,7 @@ import {
   useThemeProblems,
   useTurnNotifications,
 } from './state/app-hooks.js';
+import { useLogin } from './state/auth-state.js';
 import { type DoneItem, initialState, type NoteTone, reducer } from './state/reducer.js';
 import { useStaticGate } from './state/static-gate.js';
 import { useTheme } from './theme/context.js';
@@ -232,6 +230,7 @@ export function App(props: AppProps) {
   }, []);
 
   const dialog = state.dialogs[0];
+  const login = useLogin(props.auth, state.model, { dialog: dialog?.kind, wizard: wizard !== undefined }, note);
 
   // Esc interrupts a running turn; Ctrl+E expands the last tool card; Ctrl+C twice quits ([S03] §7).
   useInput((input, key) => {
@@ -299,6 +298,7 @@ export function App(props: AppProps) {
           width,
           ...(props.branch ? { branch: props.dirty ? `${props.branch} ●` : props.branch } : {}),
           ...(props.welcome ? { welcome: props.welcome } : {}),
+          ...(login ? { login } : {}),
         }}
         {...(state.model ? { model: state.model } : {})}
       />
@@ -392,7 +392,7 @@ export function App(props: AppProps) {
           : {})}
         showCost={showCost}
         showTokens={showTokens}
-        {...(quitArmed ? { note: t('quit.again') } : {})}
+        {...(quitArmed ? { note: t('quit.again') } : login && login.kind !== 'ok' ? { loginNeeded: true } : {})}
       />
     </Screen>
   );

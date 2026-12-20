@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ModelInfo } from '../../src/api/types.js';
 import { reasoningOptions } from '../../src/provider/reasoning.js';
-import { contextLengthExceeded, fail, rateLimited, text } from '../mock-model.js';
+import { contextLengthExceeded, fail, hang, rateLimited, text } from '../mock-model.js';
 import { harness } from './harness.js';
 
 const errors = (h: ReturnType<typeof harness>) =>
@@ -23,7 +23,7 @@ describe('S2.6 retries and fallbacks', () => {
       'Retrying (1/4)… mock/model: Rate limit exceeded',
       'Retrying (2/4)… mock/model: Rate limit exceeded',
       'Retrying (3/4)… mock/model: Server error 529',
-      'Retrying (4/4)… mock/model: fetch failed',
+      "Network problem: can't reach mock. Retrying (4/4)…",
     ]);
     expect(h.session.messages.at(-1)?.parts).toEqual([{ type: 'text', text: 'finally' }]);
   });
@@ -35,6 +35,30 @@ describe('S2.6 retries and fallbacks', () => {
     expect(r.error?.code).toBe('PROVIDER_ERROR');
     expect(h.types().at(-1)).toBe('turn.failed');
     expect(h.session.turnState).toBe('idle');
+  });
+
+  it('network failures end with PROVIDER_NETWORK and a check-your-connection hint', async () => {
+    const h = harness(Array.from({ length: 5 }, () => fail({ kind: 'network' })));
+    const r = await h.run('go');
+    expect(r.state).toBe('error');
+    expect(r.error?.code).toBe('PROVIDER_NETWORK');
+    expect(r.error?.message).toMatch(/^Network problem: can't reach mock\./);
+    expect(r.error?.hint).toMatch(/internet connection/);
+  });
+
+  it('a stream that goes silent is aborted as a network failure and retried', async () => {
+    const before = process.env.SAMCODE_STALL_TIMEOUT_MS;
+    process.env.SAMCODE_STALL_TIMEOUT_MS = '50';
+    try {
+      const h = harness([hang('partial '), text('back online')]);
+      const r = await h.run('go');
+      expect(r).toMatchObject({ state: 'done' });
+      expect(errors(h)[0]).toBe("Network problem: can't reach mock. Retrying (1/4)…");
+      expect(h.session.messages.at(-1)?.parts).toEqual([{ type: 'text', text: 'back online' }]);
+    } finally {
+      if (before === undefined) delete process.env.SAMCODE_STALL_TIMEOUT_MS;
+      else process.env.SAMCODE_STALL_TIMEOUT_MS = before;
+    }
   });
 
   it('AC2: fallback model used after retries fail, with a note', async () => {

@@ -160,8 +160,14 @@ export async function launchTui(o: LaunchOptions): Promise<void> {
   let custom = loadCustomThemes(o.themesDir);
   const { value } = themeValue(o.config, depth, background, plain, hyperlinks, custom);
   const notes = [...(o.startupNotes ?? [])];
-  // Fullscreen needs a real terminal; piped or CI output stays inline.
-  const fullscreen = o.config.ui?.fullscreen === true && stdout.isTTY === true && stdin.isTTY === true;
+  // Fullscreen is the default (input pinned at the bottom). It needs a real terminal; piped or CI
+  // output, `--plain` / `ui.plain` (screen readers) and `ui.fullscreen: false` stay inline.
+  const fullscreen =
+    o.config.ui?.fullscreen !== false &&
+    !plain &&
+    o.config.ui?.plain !== true &&
+    stdout.isTTY === true &&
+    stdin.isTTY === true;
   if (fullscreen) notes.push({ text: t('fullscreen.hint'), tone: 'info' });
   const mouse = fullscreen ? new MouseInput(stdin) : undefined;
   const {

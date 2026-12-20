@@ -1,5 +1,5 @@
 /**
- * `ui.fullscreen: true` ([S11] §1): the alternate screen, the input box and status bar pinned at
+ * Fullscreen, the default ([S11] §1): the alternate screen, the input box and status bar pinned at
  * the bottom while the conversation scrolls above them with the mouse wheel or PgUp/PgDn. Wheel
  * sequences must never reach the input box, and mouse reporting is switched off on exit.
  */
@@ -25,7 +25,7 @@ describe('fullscreen mode (PTY)', () => {
     const project = join(root, 'project');
     const config = join(root, 'config');
     for (const d of [project, config, join(root, 'home')]) mkdirSync(d);
-    writeFileSync(join(config, 'config.jsonc'), JSON.stringify({ theme: 'samcode-dark', ui: { fullscreen: true } }));
+    writeFileSync(join(config, 'config.jsonc'), JSON.stringify({ theme: 'samcode-dark' })); // fullscreen is the default
     const script = join(root, 'script.json');
     writeFileSync(script, JSON.stringify([LINES.join('\n\n'), 'Title', 'Second reply.']));
     const s = startSamcode({

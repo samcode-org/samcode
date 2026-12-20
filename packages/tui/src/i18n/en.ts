@@ -27,6 +27,11 @@ export const en = {
   'status.send': '⏎ send · esc stop · ctrl+c quit',
   'status.cost': '{cost} est.',
   'status.noModel': 'no model',
+  'status.notLoggedIn': 'not logged in · /login',
+  'auth.none':
+    'You are not logged in to any model provider, so SamCode cannot answer yet. Run /login to log in with your browser (OpenRouter) or paste an API key.',
+  'auth.modelProvider':
+    '{provider} has no API key, so the current model cannot answer. Run /login to add one, or /model to pick a model from a provider you are logged in to.',
   'todo.title': 'Todo {count}',
   'todo.hidden': '☐ Todo {count} · ctrl+t to show',
   'notify.done': 'Finished: {what}',
@@ -126,6 +131,9 @@ export const en = {
   'welcome.effortDefault': 'default',
   'welcome.agent': 'Agent',
   'welcome.project': 'Project',
+  'welcome.login': 'Login',
+  'welcome.loginNone': 'not logged in · run /login',
+  'welcome.loginMissing': '{provider} has no key · run /login',
   'welcome.hints': '/ for commands · /model to switch · /login to add a key · esc stops a turn',
   'command.unknown': 'Unknown command /{name}. Try /help',
   'command.help.title': 'Commands:',
@@ -228,7 +236,7 @@ export const en = {
   'trust.untrusted':
     'This folder is not trusted yet: project settings that can run code are off and project permission rules can only be stricter. The trust prompt arrives with the setup wizard (Task 4.10).',
   'fullscreen.hint':
-    'Fullscreen: scroll with the mouse wheel or PgUp/PgDn. To select text, hold Shift (Option in iTerm2) while dragging.',
+    'Scroll with the mouse wheel or PgUp/PgDn. To select text, hold Shift (Option in iTerm2) while dragging. Prefer the classic inline view? Set "ui": { "fullscreen": false }.',
   'fullscreen.more': '↓ {n} more lines · wheel/PgDn to scroll · Ctrl+End latest',
 } as const;
 

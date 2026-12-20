@@ -2,11 +2,11 @@
 
 SamCode runs on **macOS**, **Linux** and **Windows** (64-bit Intel/AMD or ARM).
 
-> **Status: public beta (`v0.1.0-beta.1`).** You can install SamCode right now via
+> **Status: public beta (`v0.1.0-beta.2`).** You can install SamCode right now via
 > **npm** or a **prebuilt standalone binary** (macOS, Linux, Windows). You can also
 > [build from source](#install-from-source-works-today).
 
-## Quick install (`v0.1.0-beta.1`)
+## Quick install (`v0.1.0-beta.2`)
 
 **npm** (Node.js 22+):
 
@@ -19,17 +19,17 @@ npx @samcode-code/cli@beta
 **macOS / Linux** (standalone binary, SHA-256 verified):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/samcode-org/samcode/main/apps/web/public/install | SAMCODE_VERSION=v0.1.0-beta.1 bash
+curl -fsSL https://raw.githubusercontent.com/samcode-org/samcode/main/apps/web/public/install | SAMCODE_VERSION=v0.1.0-beta.2 bash
 ```
 
 **Windows** (PowerShell, standalone binary, SHA-256 verified):
 
 ```powershell
-$env:SAMCODE_VERSION='v0.1.0-beta.1'; irm https://raw.githubusercontent.com/samcode-org/samcode/main/apps/web/public/install.ps1 | iex
+$env:SAMCODE_VERSION='v0.1.0-beta.2'; irm https://raw.githubusercontent.com/samcode-org/samcode/main/apps/web/public/install.ps1 | iex
 ```
 
 **Direct download:** grab the archive for your OS/architecture and `SHA256SUMS` from
-[GitHub Releases](https://github.com/samcode-org/samcode/releases/tag/v0.1.0-beta.1).
+[GitHub Releases](https://github.com/samcode-org/samcode/releases/tag/v0.1.0-beta.2).
 
 ## Requirements
 
@@ -183,6 +183,35 @@ setx OPENROUTER_API_KEY "sk-or-..."        # Windows (new terminals)
 
 `XDG_CONFIG_HOME` and `XDG_DATA_HOME` are respected. `SAMCODE_CONFIG_DIR` and `SAMCODE_DATA_DIR`
 override both.
+
+## Updating
+
+Check for a new version, then update the same way you installed:
+
+```bash
+samcode upgrade --channel beta     # tells you if an update is available and the command to run
+```
+
+**npm:**
+
+```bash
+npm install -g @samcode-code/cli@beta
+```
+
+**macOS / Linux binary:** run the install script again; it replaces the old binary.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/samcode-org/samcode/main/apps/web/public/install | SAMCODE_VERSION=v0.1.0-beta.2 bash
+```
+
+**Windows binary** (PowerShell):
+
+```powershell
+$env:SAMCODE_VERSION='v0.1.0-beta.2'; irm https://raw.githubusercontent.com/samcode-org/samcode/main/apps/web/public/install.ps1 | iex
+```
+
+Check the version with `samcode --version`. SamCode also shows a notice once a day when a new
+version is out.
 
 ## Updating (from source)
 

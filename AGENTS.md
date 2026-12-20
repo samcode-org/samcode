@@ -51,9 +51,9 @@ Agent loop `core/src/agent/runner.ts` · prompts `core/src/agent/prompts/` · to
 - Branch names describe the change, never a phase number: `feat/…`, `fix/…`, `docs/…`, `test/…`, `refactor/…`, `chore/…`.
 
 ## TUI rendering rules (learned the hard way)
-- Inline mode (the default): Ink redraws the live region by erasing it, and lines that scrolled off the top can't be erased. **Never let the live region grow taller than the window**, or every redraw leaves a duplicate in the scrollback. Streaming text commits finished paragraphs to `<Static>` (`tui/src/state/stream-split.ts`), and the live tail is clipped with `fitRows`.
+- Inline mode (`ui.fullscreen: false`, and `--plain` or non-TTY output): Ink redraws the live region by erasing it, and lines that scrolled off the top can't be erased. **Never let the live region grow taller than the window**, or every redraw leaves a duplicate in the scrollback. Streaming text commits finished paragraphs to `<Static>` (`tui/src/state/stream-split.ts`), and the live tail is clipped with `fitRows`.
 - A change in width clears the screen and reprints `<Static>` (`useResizeRepaint` in `tui/src/state/app-hooks.ts`). Don't remove this: without it, narrowing the window leaves copies of the input box.
-- Fullscreen mode (`ui.fullscreen`, opt-in): alternate screen, laid out by `tui/src/components/Screen.tsx`, with the input and status bar pinned below a scroll view. The mouse wheel arrives as SGR sequences that `tui/src/state/mouse.ts` filters out *before* Ink, otherwise they get typed into the input box. Keep `app.tsx` under 400 lines.
+- Fullscreen mode (`ui.fullscreen`, the default in a terminal since v0.1.0-beta.2): alternate screen, laid out by `tui/src/components/Screen.tsx`, with the input and status bar pinned below a scroll view. The mouse wheel arrives as SGR sequences that `tui/src/state/mouse.ts` filters out *before* Ink, otherwise they get typed into the input box. Keep `app.tsx` under 400 lines.
 - The project overview (`core/src/context/project-overview.ts`), file map and explore-first rules go into the system prompt. Changing them is a prompt change and needs evals.
 
 ## Test helpers

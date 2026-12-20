@@ -116,7 +116,7 @@ export const UiConfigSchema = z.object({
     .boolean()
     .optional()
     .describe(
-      'Fullscreen (alternate screen): input pinned at the bottom, conversation scrolls with the mouse wheel or PgUp/PgDn.',
+      'Fullscreen (alternate screen, the default in a terminal): input pinned at the bottom, conversation scrolls with the mouse wheel or PgUp/PgDn. Set false for the inline view that uses native scrollback.',
     ),
 });
 

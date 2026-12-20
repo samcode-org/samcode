@@ -7,6 +7,7 @@
  */
 import { Box, Text } from 'ink';
 import { t } from '../i18n/en.js';
+import type { AuthState } from '../state/auth-state.js';
 import { useTheme } from '../theme/context.js';
 import { logo } from './wordmark.js';
 
@@ -29,6 +30,7 @@ export function Welcome(props: {
   cwd: string;
   agent: string;
   width: number;
+  login?: AuthState;
 }) {
   const { theme, glyphs, plain } = useTheme();
   const c = theme.color;
@@ -49,6 +51,18 @@ export function Welcome(props: {
     [t('welcome.agent'), props.agent],
     [t('welcome.project'), `${props.project}${props.branch ? ` · ${props.branch}` : ''}`, props.cwd],
   ];
+  const login = props.login;
+  if (login) {
+    rows.push([
+      t('welcome.login'),
+      login.kind === 'ok'
+        ? login.providers.join(', ')
+        : login.kind === 'none'
+          ? t('welcome.loginNone')
+          : t('welcome.loginMissing', { provider: login.provider }),
+    ]);
+  }
+  const loginWarn = login !== undefined && login.kind !== 'ok';
   const labelWidth = Math.max(...rows.map((r) => r[0].length)) + 2;
   return (
     <Box
@@ -86,7 +100,7 @@ export function Welcome(props: {
         {rows.map(([label, value, extra]) => (
           <Text key={label} wrap="truncate-end">
             <Text color={c('textMuted')}>{label.padEnd(labelWidth)}</Text>
-            <Text color={c('text')} bold>
+            <Text color={loginWarn && label === t('welcome.login') ? c('warning') : c('text')} bold>
               {value}
             </Text>
             {extra ? <Text color={c('textSubtle')}> {extra}</Text> : null}

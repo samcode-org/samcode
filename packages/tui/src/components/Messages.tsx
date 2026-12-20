@@ -3,6 +3,7 @@
  * Replies are rendered as Markdown (Task 4.4) behind the brand star.
  */
 import { Box, Text, useWindowSize } from 'ink';
+import type { AuthState } from '../state/auth-state.js';
 import type { DoneItem, LiveMessage, NoteTone } from '../state/reducer.js';
 import { fitRows } from '../state/stream-split.js';
 import { useTheme } from '../theme/context.js';
@@ -47,6 +48,7 @@ export interface HeaderInfo {
   agent: string;
   width: number;
   welcome?: WelcomeInfo;
+  login?: AuthState;
 }
 
 /** Top of the conversation: the welcome box with the session summary. */
@@ -61,6 +63,7 @@ export function Banner(props: { model?: string; cwd: string; header: HeaderInfo 
       agent={h.agent}
       width={h.width}
       {...(h.branch ? { branch: h.branch } : {})}
+      {...(h.login ? { login: h.login } : {})}
     />
   );
 }

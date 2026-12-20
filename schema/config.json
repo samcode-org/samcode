@@ -475,7 +475,7 @@
           ]
         },
         "fullscreen": {
-          "description": "Fullscreen (alternate screen): input pinned at the bottom, conversation scrolls with the mouse wheel or PgUp/PgDn.",
+          "description": "Fullscreen (alternate screen, the default in a terminal): input pinned at the bottom, conversation scrolls with the mouse wheel or PgUp/PgDn. Set false for the inline view that uses native scrollback.",
           "type": "boolean"
         }
       }

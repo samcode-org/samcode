@@ -48,6 +48,10 @@ export const ERROR_CODES = {
     summary: 'The model provider failed and retries (and fallback models, if configured) did not help.',
     hint: 'Try again in a moment, switch model with `/model`, or set `fallbackModels` in your config.',
   },
+  PROVIDER_NETWORK: {
+    summary: 'SamCode could not reach the model provider: no internet connection, or the connection dropped.',
+    hint: 'Check your internet connection (and any proxy or VPN), then send your message again.',
+  },
   PROVIDER_RETRY: {
     summary: 'A temporary provider error (rate limit, overload, network); SamCode is retrying.',
     hint: 'No action needed. SamCode retries up to 4 times before giving up.',

@@ -5,7 +5,7 @@
  * module never imports the AI SDK.
  */
 export type ErrorClass =
-  | { kind: 'retryable'; status?: number; retryAfterMs?: number }
+  | { kind: 'retryable'; status?: number; retryAfterMs?: number; network?: boolean }
   | { kind: 'context-length' }
   | { kind: 'auth'; status: number }
   | { kind: 'aborted' }
@@ -20,6 +20,9 @@ const NETWORK_CODES = new Set([
   'EPIPE',
   'UND_ERR_SOCKET',
 ]);
+/** Messages of connection failures (fetch, undici, Bun, the AI SDK's `Cannot connect to API`). */
+const NETWORK_MESSAGE =
+  /fetch failed|cannot connect to api|network ?error|socket hang up|socket connection was closed|getaddrinfo|connection (?:refused|reset)|unable to connect/i;
 const CONTEXT_LENGTH =
   /context[_ -]length|maximum context|context window|too many tokens|prompt is too long|input is too long|exceeds the (model'?s )?(maximum|max)/i;
 
@@ -66,15 +69,24 @@ export function classifyError(error: unknown): ErrorClass {
     return after === undefined ? { kind: 'retryable', status } : { kind: 'retryable', status, retryAfterMs: after };
   }
   if (status === undefined) {
-    const code = e.code ?? (e.cause as ErrorShape | undefined)?.code;
+    const cause = e.cause as ErrorShape | undefined;
+    const code = e.code ?? cause?.code;
     if (
       (e.name === 'TypeError' && /fetch failed|network|socket/i.test(e.message ?? '')) ||
+      NETWORK_MESSAGE.test(e.message ?? '') ||
+      NETWORK_MESSAGE.test(cause?.message ?? '') ||
       (code && NETWORK_CODES.has(code))
     ) {
-      return { kind: 'retryable' };
+      return { kind: 'retryable', network: true };
     }
   }
   return { kind: 'fatal' };
+}
+
+/** The provider could not be reached (offline, DNS, refused, reset or a stalled stream). */
+export function isNetworkError(error: unknown): boolean {
+  const cls = classifyError(error);
+  return cls.kind === 'retryable' && cls.network === true;
 }
 
 export interface RetryOptions {

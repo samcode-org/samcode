@@ -83,6 +83,9 @@ describe('S6.7 first-run wizard (PTY)', () => {
     await first.waitFor('step 1 of 7');
     first.type('\u0018');
     await first.waitFor('Setup skipped. Run /setup any time.');
+    // No key anywhere: the first run says so, in the conversation and the status bar.
+    await first.waitFor('not logged in to any model provider');
+    await first.waitFor('not logged in · /login');
     expect(box.marker()).toMatchObject({ skipped: true, done: [] });
     // Nothing was chosen, so nothing was written to the user config.
     expect(existsSync(join(box.env.SAMCODE_CONFIG_DIR, 'config.jsonc'))).toBe(false);

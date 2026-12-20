@@ -58,6 +58,8 @@ export function StatusBar(props: {
   mode?: PermissionModeName;
   context?: ContextUse;
   note?: string;
+  /** No provider SamCode can call: shown instead of the send hint, in the warning colour. */
+  loginNeeded?: boolean;
   showCost?: boolean;
   showTokens?: boolean;
 }) {
@@ -96,9 +98,15 @@ export function StatusBar(props: {
           <Text color={c('textMuted')}>{`  ${t('status.cost', { cost: `$${formatUsd(cost.costUsd)}` })}`}</Text>
         ) : null}
       </Text>
-      <Text color={c('textSubtle')} wrap="truncate">
-        {props.note ?? (props.width >= 80 ? t('status.send') : '')}{' '}
-      </Text>
+      {props.loginNeeded && props.note === undefined ? (
+        <Text color={c('warning')} wrap="truncate">
+          {t('status.notLoggedIn')}{' '}
+        </Text>
+      ) : (
+        <Text color={c('textSubtle')} wrap="truncate">
+          {props.note ?? (props.width >= 80 ? t('status.send') : '')}{' '}
+        </Text>
+      )}
     </Box>
   );
 }

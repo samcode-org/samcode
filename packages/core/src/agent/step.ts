@@ -27,6 +27,29 @@ export interface StepRequest {
   vision?: boolean;
   /** Adds the assistant message to the session if it is not there yet (first content, or step end). */
   ensureMessage: () => void;
+  /** Abort the attempt as a network failure when the stream is silent this long. Default `STALL_TIMEOUT_MS`. */
+  stallTimeoutMs?: number;
+}
+
+/**
+ * A stream that goes silent this long is treated as a dropped connection: the attempt is aborted
+ * with a retryable network error instead of waiting forever (Wi-Fi drops and sleeping laptops
+ * often leave the socket open with nothing coming through). Long enough for slow reasoning models.
+ * `SAMCODE_STALL_TIMEOUT_MS` overrides it.
+ */
+export const STALL_TIMEOUT_MS = 180_000;
+
+export class StreamStallError extends Error {
+  override name = 'StreamStallError';
+  readonly code = 'ETIMEDOUT';
+  constructor(ms: number) {
+    super(`No data from the provider for ${Math.round(ms / 1000)} s; the connection seems to have dropped.`);
+  }
+}
+
+function stallTimeout(req: StepRequest): number {
+  const env = Number(process.env.SAMCODE_STALL_TIMEOUT_MS);
+  return req.stallTimeoutMs ?? (Number.isFinite(env) && env > 0 ? env : STALL_TIMEOUT_MS);
 }
 
 export interface StepResult {
@@ -90,6 +113,23 @@ export async function runStep(req: StepRequest): Promise<StepResult> {
   const { session, messageId, bus } = req;
   const emit = bus ? bus.emit.bind(bus) : () => {};
   const start = session.message(messageId)?.parts.length ?? 0;
+  // Watchdog: our own controller, aborted by the user's signal or by a silent stream.
+  const stallMs = stallTimeout(req);
+  const watch = new AbortController();
+  let stalled: StreamStallError | undefined;
+  const onUserAbort = () => watch.abort(req.signal.reason);
+  if (req.signal.aborted) watch.abort(req.signal.reason);
+  else req.signal.addEventListener('abort', onUserAbort, { once: true });
+  let idle: NodeJS.Timeout | undefined;
+  const kick = () => {
+    clearTimeout(idle);
+    idle = setTimeout(() => {
+      stalled = new StreamStallError(stallMs);
+      watch.abort(stalled);
+    }, stallMs);
+    idle.unref?.();
+  };
+  kick();
   const result = streamText({
     model: req.model,
     instructions: req.instructions,
@@ -101,7 +141,7 @@ export async function runStep(req: StepRequest): Promise<StepResult> {
       ),
     tools: await sdkTools(req.tools, req.modelRef),
     providerOptions: req.providerOptions as never,
-    abortSignal: req.signal,
+    abortSignal: watch.signal,
     maxRetries: 0,
     // Errors reach us as stream parts and are handled below; the SDK default would console.error
     // them over the TUI (golden rule 7: no console output from library code).
@@ -116,6 +156,7 @@ export async function runStep(req: StepRequest): Promise<StepResult> {
 
   try {
     for await (const part of result.stream) {
+      kick();
       switch (part.type) {
         case 'text-delta':
         case 'reasoning-delta': {
@@ -162,9 +203,9 @@ export async function runStep(req: StepRequest): Promise<StepResult> {
           finish = (part.finishReason as StepResult['finish']) ?? 'other';
           break;
         case 'error':
-          throw part.error;
+          throw stalled ?? part.error;
         case 'abort':
-          throw req.signal.reason ?? new DOMException('Aborted', 'AbortError');
+          throw stalled ?? req.signal.reason ?? new DOMException('Aborted', 'AbortError');
         default:
           break;
       }
@@ -172,7 +213,10 @@ export async function runStep(req: StepRequest): Promise<StepResult> {
   } catch (err) {
     if (req.signal.aborted) keepPartial(req, open, calls);
     else session.discardParts(messageId, start);
-    throw err;
+    throw stalled ?? err;
+  } finally {
+    clearTimeout(idle);
+    req.signal.removeEventListener('abort', onUserAbort);
   }
   if (req.signal.aborted) {
     keepPartial(req, open, calls);

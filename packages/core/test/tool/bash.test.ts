@@ -199,3 +199,33 @@ describe('shell resolution ([S10] §2 shell)', () => {
     });
   });
 });
+
+describe('long or noisy commands never hang the turn', () => {
+  posixOnly('finishes soon after exit even if a child keeps the output pipe open', async () => {
+    const env = toolEnv();
+    const started = Date.now();
+    // The backgrounded sleep inherits stdout, so the pipe would stay open for 30 s.
+    const r = await bash.execute({ command: '(sleep 30 &); echo scanned' }, env.ctx);
+    expect(r.output.split('\n')[0]).toBe('scanned');
+    expect(r.isError).toBe(false);
+    expect(Date.now() - started).toBeLessThan(6_000);
+  });
+
+  posixOnly('batches a flood of output into a few UI updates', async () => {
+    const env = toolEnv();
+    let calls = 0;
+    let chars = 0;
+    env.ctx.onOutput = (chunk) => {
+      calls++;
+      chars += chunk.length;
+    };
+    const r = await bash.execute(
+      { command: 'i=0; while [ $i -lt 20000 ]; do echo "file $i"; i=$((i+1)); done' },
+      env.ctx,
+    );
+    expect(r.isError).toBe(false);
+    expect(r.output.split('\n').at(-1)).toBe('file 19999');
+    expect(chars).toBeGreaterThan(0);
+    expect(calls).toBeLessThan(200);
+  });
+});

@@ -9,7 +9,7 @@ from your terminal. Bring any model: Claude, GPT, Gemini, DeepSeek, Grok, open m
 [![CI](https://github.com/samcode-org/samcode/actions/workflows/ci.yml/badge.svg)](https://github.com/samcode-org/samcode/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-> **Status: public beta (`v0.1.0-beta.1`).** Install via npm or a prebuilt binary below. See [installation](docs/user/installation.md).
+> **Status: public beta (`v0.1.0-beta.2`).** Install via npm or a prebuilt binary below. See [installation](docs/user/installation.md).
 
 ## Features
 
@@ -27,7 +27,8 @@ from your terminal. Bring any model: Claude, GPT, Gemini, DeepSeek, Grok, open m
   `review`, plus your own custom agents, slash commands and skills.
 - **Extensible.** MCP servers, hooks, custom providers, and a local HTTP API with a TypeScript SDK.
 - **Built for the terminal.** Fast streaming UI, syntax-highlighted diffs, 13 themes (including
-  high-contrast), fullscreen mode, and a plain mode for screen readers.
+  high-contrast), a fullscreen view with the input pinned at the bottom, and a plain mode for screen
+  readers.
 - **Scriptable.** `samcode run "…"` for CI and scripts, plus a GitHub Action that reviews and fixes
   pull requests.
 - **Cost-aware.** Live token and cost display, per-session budgets, and free-model support.
@@ -46,16 +47,60 @@ npx @samcode-code/cli@beta
 **macOS / Linux** (standalone binary, verifies SHA-256 checksum):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/samcode-org/samcode/main/apps/web/public/install | SAMCODE_VERSION=v0.1.0-beta.1 bash
+curl -fsSL https://raw.githubusercontent.com/samcode-org/samcode/main/apps/web/public/install | SAMCODE_VERSION=v0.1.0-beta.2 bash
 ```
 
 **Windows** (PowerShell, standalone binary):
 
 ```powershell
-$env:SAMCODE_VERSION='v0.1.0-beta.1'; irm https://raw.githubusercontent.com/samcode-org/samcode/main/apps/web/public/install.ps1 | iex
+$env:SAMCODE_VERSION='v0.1.0-beta.2'; irm https://raw.githubusercontent.com/samcode-org/samcode/main/apps/web/public/install.ps1 | iex
 ```
 
-You can also download archives directly from [GitHub Releases](https://github.com/samcode-org/samcode/releases/tag/v0.1.0-beta.1) or build from source. Full guide for macOS, Linux and Windows: [docs/user/installation.md](docs/user/installation.md).
+You can also download archives directly from [GitHub Releases](https://github.com/samcode-org/samcode/releases/tag/v0.1.0-beta.2) or build from source. Full guide for macOS, Linux and Windows: [docs/user/installation.md](docs/user/installation.md).
+
+## Update SamCode
+
+Check for a new version, then update the same way you installed:
+
+```bash
+samcode upgrade --channel beta     # tells you if an update is available and the command to run
+```
+
+**npm:**
+
+```bash
+npm install -g @samcode-code/cli@beta
+```
+
+**macOS / Linux binary:** run the install script again; it replaces the old binary.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/samcode-org/samcode/main/apps/web/public/install | SAMCODE_VERSION=v0.1.0-beta.2 bash
+```
+
+**Windows binary** (PowerShell):
+
+```powershell
+$env:SAMCODE_VERSION='v0.1.0-beta.2'; irm https://raw.githubusercontent.com/samcode-org/samcode/main/apps/web/public/install.ps1 | iex
+```
+
+Check the version with `samcode --version`. SamCode also shows a notice once a day when a new
+version is out.
+
+## What's new in v0.1.0-beta.2
+
+- **Long commands no longer freeze the agent.** A command that floods output (scanning or cleaning
+  up files) stays responsive, and a command that leaves a background process holding its output now
+  finishes and returns its result.
+- **Network problems are shown.** If the provider can't be reached or the connection goes silent,
+  SamCode says "Network problem", retries (up to 4 times) and then asks you to check your
+  connection, instead of waiting forever.
+- **Input stays at the bottom.** The fullscreen view is now the default: the input box and status
+  bar are pinned to the bottom of the terminal and only the conversation scrolls. Prefer the old
+  inline view? `samcode config set ui.fullscreen false`.
+- **Login state on first run.** If you are not logged in to any provider, the welcome box, the
+  status bar and a message in the conversation say so, with `/login` to fix it.
+- **New `{ ■ }` logo and accessible colours.** Every text colour in the SamCode themes meets WCAG AA.
 
 ## Quick start
 

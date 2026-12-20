@@ -12,7 +12,7 @@ import { MentionResolver } from '../context/mentions.js';
 import { TokenEstimator } from '../context/tokens.js';
 import { budgetNote } from '../cost/budget.js';
 import { parseModelRef } from '../provider/model-ref.js';
-import { classifyError, withRetry } from '../provider/retry.js';
+import { classifyError, isNetworkError, withRetry } from '../provider/retry.js';
 import type { Session } from '../session/session.js';
 import { generateSessionTitle } from '../session/title.js';
 import { defaultTools, ToolRegistry } from '../tool/registry.js';
@@ -230,8 +230,10 @@ export class AgentRunner {
                     'error',
                     {
                       code: 'PROVIDER_RETRY',
-                      message: `Retrying (${attempt}/${of})… ${ref}: ${(error as Error).message ?? String(error)}`,
-                      hint: `Waiting ${Math.ceil(delayMs / 1000)} s before the next attempt.`,
+                      message: isNetworkError(error)
+                        ? `Network problem: can't reach ${parseModelRef(ref)?.provider ?? ref}. Retrying (${attempt}/${of})…`
+                        : `Retrying (${attempt}/${of})… ${ref}: ${(error as Error).message ?? String(error)}`,
+                      hint: `Waiting ${Math.ceil(delayMs / 1000)} s before the next attempt.${isNetworkError(error) ? ' Check your internet connection.' : ''}`,
                     },
                     sid,
                   ),
@@ -272,6 +274,16 @@ export class AgentRunner {
               }
               session.note(`Switched to fallback model ${next} (${ref} kept failing).`, newId('msg'), agent);
               continue;
+            }
+            if (isNetworkError(err)) {
+              throw new SamCodeError(
+                'PROVIDER_NETWORK',
+                `Network problem: can't reach ${provider}. ${(err as Error).message ?? String(err)}`,
+                {
+                  hint: 'Check your internet connection (and any proxy or VPN), then send your message again.',
+                  cause: err,
+                },
+              );
             }
             throw new SamCodeError('PROVIDER_ERROR', `${ref} failed: ${(err as Error).message ?? String(err)}`, {
               cause: err,

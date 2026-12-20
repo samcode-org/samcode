@@ -2,7 +2,8 @@
  * A reply taller than the terminal must appear once in the scrollback. Ink redraws the live region
  * by erasing it; lines that already scrolled off the top cannot be erased, so a live region taller
  * than the window leaves a copy behind on every redraw. Finished paragraphs therefore move out of
- * the live region while the reply streams ([S03] §6, [S04] S6.1 AC2).
+ * the live region while the reply streams ([S03] §6, [S04] S6.1 AC2). Inline view only
+ * (`ui.fullscreen: false`): fullscreen has no scrollback to duplicate into.
  */
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -26,7 +27,7 @@ describe('long streamed replies (PTY)', () => {
     const project = join(root, 'project');
     const config = join(root, 'config');
     for (const d of [project, config, join(root, 'home')]) mkdirSync(d);
-    writeFileSync(join(config, 'config.jsonc'), JSON.stringify({ theme: 'samcode-dark' }));
+    writeFileSync(join(config, 'config.jsonc'), JSON.stringify({ theme: 'samcode-dark', ui: { fullscreen: false } }));
     const script = join(root, 'script.json');
     writeFileSync(
       script,
@@ -69,7 +70,7 @@ describe('long streamed replies (PTY)', () => {
     const project = join(root, 'project');
     const config = join(root, 'config');
     for (const d of [project, config, join(root, 'home')]) mkdirSync(d);
-    writeFileSync(join(config, 'config.jsonc'), JSON.stringify({ theme: 'samcode-dark' }));
+    writeFileSync(join(config, 'config.jsonc'), JSON.stringify({ theme: 'samcode-dark', ui: { fullscreen: false } }));
     writeFileSync(join(root, 'script.json'), JSON.stringify(['ok', 'Title']));
     const s = startSamcode({
       cwd: project,

@@ -53,7 +53,7 @@ Change values with `samcode config set <key> <value> [--scope user|project|local
 | `ui.compactToolCards` | boolean | `true` |  |
 | `ui.scrollback` | integer | `2000` |  |
 | `ui.notifications` | "off" \| "bell" \| "os" | `"bell"` |  |
-| `ui.fullscreen` | boolean | `false` | Fullscreen (alternate screen): input pinned at the bottom, conversation scrolls with the mouse wheel or PgUp/PgDn. |
+| `ui.fullscreen` | boolean | `true` | Fullscreen (alternate screen, the default in a terminal): input pinned at the bottom, conversation scrolls with the mouse wheel or PgUp/PgDn. Set false for the inline view that uses native scrollback. |
 | `keybinds` | { [name]: string } |  | Key bindings by action, e.g. model.picker = ctrl+m. |
 | `language` | string | `"en"` | UI language code. |
 | `shell` | object |  | Shell for the bash tool: unix auto or a path; windows pwsh, powershell, git-bash or cmd. |

@@ -21,6 +21,7 @@ The message and hint are optional; if you leave them out, the catalogue's summar
 | `PERMISSION_DENIED` | A permission rule or the user denied this action. | Change the permission rules in settings, or approve the action when asked. |
 | `BUDGET_EXCEEDED` | A token, cost or step budget for the session or turn was reached. | Raise the limit in settings (`limits.*`) or start a new session. |
 | `PROVIDER_ERROR` | The model provider failed and retries (and fallback models, if configured) did not help. | Try again in a moment, switch model with `/model`, or set `fallbackModels` in your config. |
+| `PROVIDER_NETWORK` | SamCode could not reach the model provider: no internet connection, or the connection dropped. | Check your internet connection (and any proxy or VPN), then send your message again. |
 | `PROVIDER_RETRY` | A temporary provider error (rate limit, overload, network); SamCode is retrying. | No action needed. SamCode retries up to 4 times before giving up. |
 | `CONTEXT_TOO_LONG` | The conversation no longer fits in the model's context window. | Run `/compact`, start a new session with `/new`, or switch to a model with a larger context. |
 | `INIT_INCOMPLETE` | `/init` stopped before its draft of AGENTS.md was finished, so nothing was written. | Run `/init` again; if it ran out of steps, raise `maxSteps` in your config. |

@@ -76,7 +76,7 @@ export const CONFIG_DEFAULTS: SamCodeConfig = {
     compactToolCards: true,
     scrollback: 2000,
     notifications: 'bell',
-    fullscreen: false,
+    fullscreen: true,
   },
   language: 'en',
   autoupdate: 'notify',

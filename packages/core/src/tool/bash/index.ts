@@ -12,7 +12,7 @@ import { z } from 'zod';
 import type { ToolOptions } from '../shared/options.js';
 import { defineTool, type ToolResult } from '../types.js';
 import { backgroundJobs, setShellCwd, shellCwd } from './background.js';
-import { killTree, stripAnsi } from './process.js';
+import { KILL_GRACE_MS, killTree, stripAnsi } from './process.js';
 import { commandEnv, resolveShell } from './shell.js';
 
 export { killTree } from './process.js';
@@ -23,6 +23,13 @@ export const MAX_TIMEOUT_MS = 600_000;
 const HALF_CAPTURE = 2.5 * 1024 * 1024;
 
 const WINDOWS = process.platform === 'win32';
+/** Live output reaches the UI at most this often, so a command that floods output can't freeze it. */
+export const OUTPUT_FLUSH_MS = 100;
+/**
+ * After the command exits, wait this long for its output pipes to close. A child that kept them
+ * open (a daemon, a stray background process) would otherwise hold the tool call forever.
+ */
+export const PIPE_DRAIN_MS = 2_000;
 
 class Capture {
   head = '';
@@ -150,31 +157,66 @@ export function createBashTool(options: ToolOptions = {}) {
         });
         const out = new Capture();
         let stopped: 'timeout' | 'interrupt' | undefined;
+        let pending = '';
+        let flushTimer: NodeJS.Timeout | undefined;
+        const flushOutput = () => {
+          flushTimer = undefined;
+          if (pending === '') return;
+          const text = pending;
+          pending = '';
+          ctx.onOutput(text);
+        };
         const onData = (b: Buffer) => {
           const text = b.toString('utf8');
           out.add(text);
-          ctx.onOutput(text);
+          pending += text;
+          // Only the tail is shown live; keep the buffer bounded between flushes.
+          if (pending.length > 64 * 1024) pending = pending.slice(-64 * 1024);
+          flushTimer ??= setTimeout(flushOutput, OUTPUT_FLUSH_MS);
         };
         child.stdout.on('data', onData);
         child.stderr.on('data', onData);
+        let drainTimer: NodeJS.Timeout | undefined;
+        let hardStop: NodeJS.Timeout | undefined;
+        /** Stop waiting for the pipes: destroying them makes `close` fire with what we have. */
+        const releasePipes = () => {
+          child.stdout.destroy();
+          child.stderr.destroy();
+          // A process stuck in the kernel (a hung network drive) never exits: report what we have.
+          setTimeout(() => finish(child.exitCode, child.signalCode), 500).unref();
+        };
         const onAbort = () => {
           stopped = 'interrupt';
           killTree(child);
+          hardStop ??= setTimeout(releasePipes, KILL_GRACE_MS + PIPE_DRAIN_MS);
         };
         ctx.signal.addEventListener('abort', onAbort, { once: true });
         const timer = setTimeout(() => {
           stopped = 'timeout';
           killTree(child);
+          hardStop ??= setTimeout(releasePipes, KILL_GRACE_MS + PIPE_DRAIN_MS);
         }, timeoutMs);
+        child.on('exit', () => {
+          drainTimer = setTimeout(releasePipes, PIPE_DRAIN_MS);
+        });
+        let finished = false;
         const cleanup = () => {
           clearTimeout(timer);
+          clearTimeout(drainTimer);
+          clearTimeout(hardStop);
+          if (flushTimer) clearTimeout(flushTimer);
+          flushOutput();
           ctx.signal.removeEventListener('abort', onAbort);
         };
         child.on('error', (err) => {
+          if (finished) return;
+          finished = true;
           cleanup();
           done({ output: `${note}Could not run the command: ${err.message}`, isError: true });
         });
-        child.on('close', (code, signal) => {
+        const finish = (code: number | null, signal: NodeJS.Signals | null) => {
+          if (finished) return;
+          finished = true;
           cleanup();
           let ended = '';
           try {
@@ -201,7 +243,8 @@ export function createBashTool(options: ToolOptions = {}) {
             isError: exitCode !== 0 || stopped !== undefined,
             meta: { exitCode },
           });
-        });
+        };
+        child.on('close', finish);
       });
     },
   });

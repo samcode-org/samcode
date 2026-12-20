@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
+import { StreamStallError } from '../../src/agent/step.js';
 import { applyQuirks, QUIRKS } from '../../src/provider/quirks.js';
-import { backoffMs, classifyError, retryAfterMs, withRetry } from '../../src/provider/retry.js';
+import { backoffMs, classifyError, isNetworkError, retryAfterMs, withRetry } from '../../src/provider/retry.js';
 import { MAX_CHARS, truncateOutput } from '../../src/tool/truncate.js';
 import { tempProject } from '../fixtures.js';
 
@@ -13,8 +14,17 @@ describe('classifyError', () => {
     });
     expect(classifyError({ statusCode: 529 })).toEqual({ kind: 'retryable', status: 529 });
     expect(classifyError({ statusCode: 503 })).toMatchObject({ kind: 'retryable' });
-    expect(classifyError(new TypeError('fetch failed'))).toEqual({ kind: 'retryable' });
-    expect(classifyError({ code: 'ECONNRESET', message: 'socket hang up' })).toEqual({ kind: 'retryable' });
+    expect(classifyError(new TypeError('fetch failed'))).toEqual({ kind: 'retryable', network: true });
+    expect(classifyError(new Error('Cannot connect to API: getaddrinfo ENOTFOUND api.example.com'))).toEqual({
+      kind: 'retryable',
+      network: true,
+    });
+    expect(classifyError(new StreamStallError(180_000))).toEqual({ kind: 'retryable', network: true });
+    expect(isNetworkError({ statusCode: 429 })).toBe(false);
+    expect(classifyError({ code: 'ECONNRESET', message: 'socket hang up' })).toEqual({
+      kind: 'retryable',
+      network: true,
+    });
     expect(classifyError({ statusCode: 401 })).toEqual({ kind: 'auth', status: 401 });
     expect(classifyError({ statusCode: 400, message: 'prompt is too long: 210000 tokens > 200000 maximum' })).toEqual({
       kind: 'context-length',
