@@ -143,6 +143,7 @@ async function buildNpm(version: string): Promise<void> {
         version,
         description: 'The open-source coding agent that works with any model.',
         license: 'MIT',
+        repository: { type: 'git', url: 'git+https://github.com/samcode-org/samcode.git' },
         type: 'module',
         bin: { samcode: 'bin/samcode.js' },
         files: ['index.js', 'chunks', 'assets', 'bin'],

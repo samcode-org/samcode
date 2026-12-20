@@ -95,6 +95,11 @@ jobs:
           if [[ "$GITHUB_REF_NAME" == *-nightly* ]]; then TAG="nightly"; fi
           npm publish dist/npm --provenance --access public --tag "$TAG"
           for pkg in packages/sdk packages/plugin packages/models; do
+            IS_PRIVATE="$(node -e "console.log(Boolean(require('./$pkg/package.json').private))")"
+            if [[ "$IS_PRIVATE" == "true" ]]; then
+              echo "Skipping $pkg (private: true)"
+              continue
+            fi
             npm publish "$pkg" --provenance --access public --tag "$TAG"
           done
 
